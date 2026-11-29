@@ -5,10 +5,8 @@ import pandas as pd
 import requests
 import streamlit as st
 
-# ── Config ────────────────────────────────────────────────────────────────────
+# Config
 API_BASE = os.environ.get("ECOVAULT_API_URL", "http://158.101.172.136:8000")
-API_KEY  = os.environ.get("ECOVAULT_API_KEY", "A6MmAE31wO_NRSQf9GlvvvxuTtXs4pDH2X54BsgP5ps")
-HEADERS  = {"X-API-Key": API_KEY}
 MAX_SPECIES = 100
 XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -22,10 +20,10 @@ TRAIT_COLUMNS = {
     "leaf_area_avg":  "Leaf Area avg",     "leaf_area_sd": "Leaf Area SD",     "leaf_area_n": "Leaf Area #",
     "sla_avg":        "SLA avg",           "sla_sd":       "SLA SD",           "sla_n":       "SLA #",
 }
-TAXONOMY_COLUMNS = ["Genus", "Family", "Order", "Class", "Phylum", "Kingdom"]   # low -> high rank
+TAXONOMY_COLUMNS = ["Genus", "Family", "Order", "Class", "Phylum", "Kingdom"]
 
 
-# ── Helpers ───────────────────────────────────────────────────────────────────
+# Helpers
 def parse_names(raw: str) -> list[str]:
     """Comma- or newline-separated input -> unique, trimmed names, order kept."""
     seen: set[str] = set()
@@ -40,7 +38,7 @@ def parse_names(raw: str) -> list[str]:
 
 def call_api(path: str, names: list[str]) -> dict | None:
     try:
-        resp = requests.post(f"{API_BASE}{path}", headers=HEADERS,
+        resp = requests.post(f"{API_BASE}{path}",
                              json={"species": names}, timeout=60)
         resp.raise_for_status()
         return resp.json()
@@ -125,7 +123,7 @@ def excel_bytes(sheets: dict[str, pd.DataFrame]) -> bytes:
     return buffer.getvalue()
 
 
-# ── Page setup ────────────────────────────────────────────────────────────────
+# Config
 st.set_page_config(page_title="EcoHelper", layout="wide")
 st.title("🌿 EcoHelper")
 
@@ -135,9 +133,7 @@ st.session_state.setdefault("trait_input", "")
 tab_names, tab_traits, tab_about = st.tabs(["1 · Check names", "2 · Traits", "3 · About"])
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Tab 1 — Taxonomy
-# ══════════════════════════════════════════════════════════════════════════════
+# Family Section
 with tab_names:
     st.caption(
         "Validate species names against Catalogue of Life, ITIS, GBIF and World Flora Online. "
@@ -159,7 +155,7 @@ with tab_names:
                 data = call_api("/taxonomy/batch", names)
             if data is not None:
                 st.session_state.taxonomy_df = taxonomy_to_frame(data["results"])
-                st.session_state.pop("tax_editor", None)   # discard edits from a previous run
+                st.session_state.pop("tax_editor", None)
 
     df = st.session_state.taxonomy_df
     if df is not None:
@@ -219,9 +215,7 @@ with tab_names:
             )
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Tab 2 — Traits
-# ══════════════════════════════════════════════════════════════════════════════
+# Traits Section
 with tab_traits:
     st.caption("Retrieve aggregated trait values from TRY. Names checked in tab 1 are pre-filled here.")
 
@@ -251,7 +245,6 @@ with tab_traits:
                     found = found.rename(columns=TRAIT_COLUMNS)
                     traits = found.drop(columns=["references"], errors="ignore")
 
-                    # Attach taxonomy if these names came through tab 1
                     tax = st.session_state.taxonomy_df
                     if tax is not None:
                         tax_cols = (tax[tax["Use"].fillna(False).astype(bool)]
@@ -283,9 +276,7 @@ with tab_traits:
                         key="dl_traits",
                     )
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Tab 3 — About
-# ══════════════════════════════════════════════════════════════════════════════
+# About Section
 with tab_about:
     st.markdown("""
 ## About EcoHelper
@@ -300,8 +291,7 @@ name with authorship and classification.
 traits from the [TRY Plant Trait Database](https://www.try-db.org/): SSD, leaf nitrogen,
 seed mass, LDMC, height, leaf area and SLA. Please cite TRY (Kattge et al. 2020,
 *Global Change Biology*, https://doi.org/10.1111/gcb.14904) when using these values.
-Comprehensive references for each species are provided in the References tab of the sheet
-available for download in the Traits tab.
+Comprehensive references for each species are provided in the References tab.
 
 The same functions are available as a [REST API](http://158.101.172.136:8000/docs) for
 use from R or Python. Source code and issue tracker:

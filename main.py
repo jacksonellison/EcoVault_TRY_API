@@ -6,24 +6,20 @@ from sqlalchemy import create_engine, text, bindparam
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
-import requests as http   # avoid clash with fastapi.Request
+import requests as http
 
-# GNverifier (Global Names) — one call covers every source below
 GN_URL = "https://verifier.globalnames.org/api/v1/verifications"
-GN_SOURCES = {          # dataSourceId -> short label used in responses
+GN_SOURCES = {
     1:   "CoL",
     3:   "ITIS",
     11:  "GBIF",
     196: "WFO",
-    197: "WCVP"
 }
-MAX_ALTERNATIVES = 4    # alternatives returned besides the best match
+MAX_ALTERNATIVES = 4
 
-# Database
 connection_string = "sqlite:///database.sqlite"
 engine = create_engine(connection_string, connect_args={"check_same_thread": False})
 
-# App setup
 app = FastAPI(title="EcoHelper API")
 limiter = Limiter(key_func=get_remote_address)
 app.state.limiter = limiter
@@ -31,9 +27,9 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 @app.get("/")
 def root():
-    return "EcoHelper API"
+    return "EcoHelper"
 
-# ── Models ────────────────────────────────────────────────────────────────────
+# Models
 class SpeciesAgg(BaseModel):
     species: str
     ssd_avg: float | None = None
@@ -67,16 +63,16 @@ class SpeciesBatchResponse(BaseModel):
     missing: List[str]
 
 class Taxon(BaseModel):
-    accepted_name: str | None = None      # current/accepted canonical name (use this downstream)
-    accepted_scientific_name: str | None = None   # accepted name with authorship, e.g. "Festuca rubra L."
-    matched_name: str | None = None       # canonical name the input was matched to
-    scientific_name: str | None = None    # matched name with authorship
-    status: str | None = None             # Accepted | Synonym | N/A
-    is_synonym: bool = False              # matched_name is a synonym of accepted_name
-    match_type: str | None = None         # Exact | Fuzzy | PartialExact | PartialFuzzy
-    confidence: float | None = None       # GNverifier sortScore, higher is better (~0–10)
-    edit_distance: int | None = None      # characters differing from the input
-    sources: List[str] = []               # which of CoL / ITIS / GBIF / WFO gave this answer
+    accepted_name: str | None = None
+    accepted_scientific_name: str | None = None
+    matched_name: str | None = None
+    scientific_name: str | None = None
+    status: str | None = None
+    is_synonym: bool = False
+    match_type: str | None = None
+    confidence: float | None = None
+    edit_distance: int | None = None
+    sources: List[str] = []
     kingdom: str | None = None
     phylum: str | None = None
     class_name: str | None = None
@@ -86,10 +82,10 @@ class Taxon(BaseModel):
 
 class TaxonomyResult(BaseModel):
     input_name: str
-    match_type: str                       # Exact | Fuzzy | PartialExact | PartialFuzzy | NoMatch
-    best: Taxon | None = None             # best-supported interpretation, None if NoMatch
-    alternatives: List[Taxon] = []        # other distinct accepted names (homonyms etc.), best first
-    ambiguous: bool = False               # True if best is not clearly better supported than alternatives
+    match_type: str
+    best: Taxon | None = None
+    alternatives: List[Taxon] = []
+    ambiguous: bool = False
 
 class TaxonomyBatchRequest(BaseModel):
     species: List[str] = Field(..., min_length=1, max_length=100)
@@ -98,7 +94,7 @@ class TaxonomyBatchResponse(BaseModel):
     results: List[TaxonomyResult]
 
 
-# ── Trait data ────────────────────────────────────────────────────────────────
+# Query
 @app.post("/species/batch", response_model=SpeciesBatchResponse)
 @limiter.limit("10/minute")
 @limiter.limit("100/hour")
@@ -107,13 +103,11 @@ def get_species_batch(
     request: Request,
     payload: SpeciesBatchRequest,
 ):
-    # Normalize input
     seen = set()
     clean = [s.strip() for s in payload.species if (s2 := s.strip()) and not (s2 in seen or seen.add(s2))]
     if not clean:
         return {"found": [], "missing": payload.species}
 
-    # Query with case-insensitive matching
     sql = text("""
         SELECT
             species,
@@ -129,8 +123,6 @@ def get_species_batch(
         WHERE LOWER(species) IN :species_list
     """).bindparams(bindparam("species_list", expanding=True))
 
-    # Traits are matched at species level: infraspecific input (subsp./var.) is
-    # looked up under its parent binomial.
     binomial = {s: " ".join(s.split()[:2]).lower() for s in clean}
 
     with engine.begin() as conn:
@@ -149,9 +141,7 @@ def get_species_batch(
     return {"found": found, "missing": missing}
 
 
-# ── Taxonomy ──────────────────────────────────────────────────────────────────
 def _parse_gn_result(r: dict) -> Taxon:
-    """Turn one GNverifier result record into a Taxon."""
     ranks = r.get("classificationRanks", "").split("|")
     path  = r.get("classificationPath", "").split("|")
     clf   = dict(zip(ranks, path))
@@ -168,7 +158,7 @@ def _parse_gn_result(r: dict) -> Taxon:
         edit_distance   = r.get("editDistance"),
         sources         = [GN_SOURCES.get(r.get("dataSourceId"), r.get("dataSourceTitleShort"))],
         kingdom         = clf.get("kingdom"),
-        phylum          = clf.get("phylum") or clf.get("division"),   # ITIS uses "division"
+        phylum          = clf.get("phylum") or clf.get("division"),
         class_name      = clf.get("class"),
         order           = clf.get("order"),
         family          = clf.get("family"),
@@ -177,14 +167,8 @@ def _parse_gn_result(r: dict) -> Taxon:
 
 
 def _rank_candidates(results: List[dict]) -> List[Taxon]:
-    """
-    One Taxon per distinct accepted name, merging the sources that point to it,
-    ranked by: number of supporting sources, accepted before synonym, GN score.
-    Several entries usually means the input is a homonym (same binomial published
-    by different authors for different taxa), e.g. 'Agrostis tenuis'.
-    """
     merged: dict[str, Taxon] = {}
-    for r in results:   # GNverifier order: best sortScore first
+    for r in results:
         key = (r.get("currentCanonicalSimple") or "").lower()
         if not key:
             continue
@@ -202,7 +186,6 @@ def _rank_candidates(results: List[dict]) -> List[Taxon]:
 
 
 def _is_ambiguous(cands: List[Taxon]) -> bool:
-    """Best must beat the runner-up on source support and not itself be a synonym."""
     if len(cands) < 2:
         return False
     best, second = cands[0], cands[1]
@@ -233,7 +216,6 @@ def get_taxonomy_batch(
     results = []
     for name, entry in zip(names, gn_names):
         candidates = _rank_candidates(entry.get("results", []))
-        # Partial* = only the genus part of the input was recognised; not a usable match
         if entry.get("matchType") in (None, "NoMatch", "PartialExact", "PartialFuzzy") or not candidates:
             results.append(TaxonomyResult(input_name=name, match_type="NoMatch"))
             continue
