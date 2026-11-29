@@ -1,7 +1,7 @@
 services:
   api:
     build: .
-    container_name: vegvault_api
+    container_name: ecohelper_api
     ports:
       - "8000:8000"
     env_file:
@@ -18,12 +18,12 @@ services:
 
   web:
     build: .
-    container_name: vegvault_web
+    container_name: ecohelper_web
     command: ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
     ports:
       - "8501:8501"
     environment:
-      - ECOVAULT_API_URL=http://api:8000
+      - ECOHELPER_API_URL=http://api:8000
     env_file:
       - .env
     depends_on:

@@ -6,7 +6,7 @@ import requests
 import streamlit as st
 
 # Config
-API_BASE = os.environ.get("ECOVAULT_API_URL", "http://158.101.172.136:8000")
+API_BASE = os.environ.get("ECOHELPER_API_URL", "http://158.101.172.136:8000")
 MAX_SPECIES = 100
 XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
