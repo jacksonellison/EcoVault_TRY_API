@@ -12,13 +12,13 @@ XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 TRAIT_COLUMNS = {
     "species":        "Species",
-    "ssd_avg":        "SSD avg",           "ssd_sd":       "SSD SD",           "ssd_n":       "SSD #",
-    "leaf_n_avg":     "Leaf Nitrogen avg", "leaf_n_sd":    "Leaf Nitrogen SD", "leaf_n_n":    "Leaf Nitrogen #",
-    "seed_mass_avg":  "Seed Mass avg",     "seed_mass_sd": "Seed Mass SD",     "seed_mass_n": "Seed Mass #",
-    "ldmc_avg":       "LDMC avg",          "ldmc_sd":      "LDMC SD",          "ldmc_n":      "LDMC #",
-    "height_avg":     "Height avg",        "height_sd":    "Height SD",        "height_n":    "Height #",
-    "leaf_area_avg":  "Leaf Area avg",     "leaf_area_sd": "Leaf Area SD",     "leaf_area_n": "Leaf Area #",
-    "sla_avg":        "SLA avg",           "sla_sd":       "SLA SD",           "sla_n":       "SLA #",
+    "ssd_avg":        "SSD (g/cm³)",             "ssd_sd":       "SSD SD",           "ssd_n":       "SSD n",
+    "leaf_n_avg":     "Leaf Nitrogen (mg/g)",    "leaf_n_sd":    "Leaf Nitrogen SD", "leaf_n_n":    "Leaf Nitrogen n",
+    "seed_mass_avg":  "Seed Mass (mg)",          "seed_mass_sd": "Seed Mass SD",     "seed_mass_n": "Seed Mass n",
+    "ldmc_avg":       "LDMC (g/g)",              "ldmc_sd":      "LDMC SD",          "ldmc_n":      "LDMC n",
+    "height_avg":     "Height (m)",              "height_sd":    "Height SD",        "height_n":    "Height n",
+    "leaf_area_avg":  "Leaf Area (mm²)",         "leaf_area_sd": "Leaf Area SD",     "leaf_area_n": "Leaf Area n",
+    "sla_avg":        "SLA (mm²/mg)",            "sla_sd":       "SLA SD",           "sla_n":       "SLA n",
 }
 TAXONOMY_COLUMNS = ["Genus", "Family", "Order", "Class", "Phylum", "Kingdom"]
 
