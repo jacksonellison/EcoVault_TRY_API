@@ -294,6 +294,6 @@ seed mass, LDMC, height, leaf area and SLA. Please cite TRY (Kattge et al. 2020,
 Comprehensive references for each species are provided in the References tab.
 
 The same functions are available as a [REST API](http://158.101.172.136:8000/docs) for
-use from R or Python. Source code and issue tracker:
+use from R or any other external application. Source code and issue tracker:
 [GitHub](https://github.com/jacksonellison/EcoHelper).
     """)
