@@ -6,7 +6,7 @@ import requests
 import streamlit as st
 
 # Config
-API_BASE = os.environ.get("ECOHELPER_API_URL", "http://158.101.172.136:8000")
+API_BASE = os.environ.get("ECOHELPER_API_URL", "https://api.ecohelper.eu")
 MAX_SPECIES = 100
 XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -293,7 +293,7 @@ seed mass, LDMC, height, leaf area and SLA. Please cite TRY (Kattge et al. 2020,
 *Global Change Biology*, https://doi.org/10.1111/gcb.14904) when using these values.
 Comprehensive references for each species are provided in the References tab.
 
-The same functions are available as a [REST API](http://158.101.172.136:8000/docs) for
+The same functions are available as a [REST API](https://api.ecohelper.eu/docs) for
 use from R or any other external application. Source code and issue tracker:
 [GitHub](https://github.com/jacksonellison/EcoHelper).
     """)

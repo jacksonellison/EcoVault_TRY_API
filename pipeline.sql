@@ -23,7 +23,7 @@ SELECT
     round(avg(StdValue)           FILTER (WHERE TraitID = 4), 3)              AS ssd_avg,
     round(stddev_samp(StdValue)   FILTER (WHERE TraitID = 4), 3)              AS ssd_sd,
     count(*)                      FILTER (WHERE TraitID = 4)                  AS ssd_n,
-    round(exp(StdValue)           FILTER (WHERE TraitID = 14), 2)             AS leaf_n_avg,
+    round(avg(StdValue)           FILTER (WHERE TraitID = 14), 2)             AS leaf_n_avg,
     round(stddev_samp(StdValue)   FILTER (WHERE TraitID = 14), 2)             AS leaf_n_sd,
     count(*)                      FILTER (WHERE TraitID = 14)                 AS leaf_n_n,
     round(avg(StdValue)           FILTER (WHERE TraitID = 26), 3)             AS seed_mass_avg,
