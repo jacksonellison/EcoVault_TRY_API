@@ -1,0 +1,11 @@
+ecohelper.eu {
+    reverse_proxy web:8501
+}
+
+www.ecohelper.eu {
+    redir https://ecohelper.eu{uri} permanent
+}
+
+api.ecohelper.eu {
+    reverse_proxy api:8000
+}
