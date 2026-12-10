@@ -20,7 +20,7 @@ No authentication is required. Requests are rate-limited per IP address (10 per 
 
 | Method | Path | Body | Limit |
 |---|---|---|---|
-| `POST` | `/species/batch` | `{"species": ["Festuca rubra", ...]}` | 1,000 names |
+| `POST` | `/traits/batch` | `{"species": ["Festuca rubra", ...]}` | 1,000 names |
 | `POST` | `/taxonomy/batch` | `{"species": ["festuca rubra", ...]}` | 1,000 names |
 
 Interactive documentation with full response schemas: https://api.ecohelper.eu/docs
@@ -31,14 +31,14 @@ Interactive documentation with full response schemas: https://api.ecohelper.eu/d
 library(httr)
 library(jsonlite)
 
-resp <- POST("https://api.ecohelper.eu/species/batch",
+resp <- POST("https://api.ecohelper.eu/traits/batch",
              body = list(species = c("Festuca rubra", "Carex nigra", "Molinia caerulea")),
              encode = "json")
 stop_for_status(resp)
-api <- fromJSON(content(resp, "text", encoding = "UTF-8"))
+data <- fromJSON(content(resp, "text", encoding = "UTF-8"))
 
-api$found      # data frame: one row per species, columns <trait>_avg, <trait>_sd, <trait>_n
-api$missing    # names not in the trait database
+data$found      # data frame: one row per species, columns <trait>_avg, <trait>_sd, <trait>_n
+data$missing    # names not in the trait database
 ```
 
 ### Python
@@ -46,7 +46,7 @@ api$missing    # names not in the trait database
 ```python
 import requests
 
-r = requests.post("https://api.ecohelper.eu/species/batch",
+r = requests.post("https://api.ecohelper.eu/traits/batch",
                   json={"species": ["Festuca rubra", "Carex nigra"]})
 r.raise_for_status()
 data = r.json()
@@ -63,7 +63,6 @@ curl -X POST https://api.ecohelper.eu/taxonomy/batch \
 ### Response notes
 
 - **Trait units:** SSD g/cm³, leaf nitrogen mg/g, seed mass mg, LDMC g/g, height m, leaf area mm², SLA mm²/mg.
-- **Infraspecific names** (`subsp.`, `var.`) are looked up under their parent species.
 - **Taxonomy results** contain a `best` candidate and up to four `alternatives`. `ambiguous` is `true` when the best candidate is not clearly better supported than the runner-up, e.g. for homonyms.
 
 ## Running it yourself

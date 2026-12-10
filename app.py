@@ -230,7 +230,7 @@ with tab_traits:
         names = parse_names(trait_raw)
         if validate_names(names):
             with st.spinner(f"Fetching traits for {len(names)} species…"):
-                data = call_api("/species/batch", names)
+                data = call_api("/traits/batch", names)
             if data is not None:
                 found   = pd.DataFrame(data["found"]) if data["found"] else pd.DataFrame()
                 missing = data["missing"]

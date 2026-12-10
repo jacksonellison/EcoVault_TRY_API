@@ -55,10 +55,10 @@ class SpeciesAgg(BaseModel):
     sla_n: int | None = None
     references: List[str] = []
 
-class SpeciesBatchRequest(BaseModel):
+class TraitsBatchRequest(BaseModel):
     species: List[str] = Field(..., min_length=1, max_length=1000)
 
-class SpeciesBatchResponse(BaseModel):
+class TraitsBatchResponse(BaseModel):
     found: List[SpeciesAgg]
     missing: List[str]
 
@@ -95,13 +95,13 @@ class TaxonomyBatchResponse(BaseModel):
 
 
 # Query
-@app.post("/species/batch", response_model=SpeciesBatchResponse)
+@app.post("/traits/batch", response_model=TraitsBatchResponse)
 @limiter.limit("10/minute")
 @limiter.limit("100/hour")
 @limiter.limit("1000/day")
-def get_species_batch(
+def get_traits_batch(
     request: Request,
-    payload: SpeciesBatchRequest,
+    payload: TraitsBatchRequest,
 ):
     seen = set()
     clean = [s.strip() for s in payload.species if (s2 := s.strip()) and not (s2 in seen or seen.add(s2))]
