@@ -21,7 +21,7 @@ No authentication is required. Requests are rate-limited per IP address (10 per 
 | Method | Path | Body | Limit |
 |---|---|---|---|
 | `POST` | `/species/batch` | `{"species": ["Festuca rubra", ...]}` | 1,000 names |
-| `POST` | `/taxonomy/batch` | `{"species": ["festuca rubra", ...]}` | 100 names |
+| `POST` | `/taxonomy/batch` | `{"species": ["festuca rubra", ...]}` | 1,000 names |
 
 Interactive documentation with full response schemas: https://api.ecohelper.eu/docs
 

@@ -88,7 +88,7 @@ class TaxonomyResult(BaseModel):
     ambiguous: bool = False
 
 class TaxonomyBatchRequest(BaseModel):
-    species: List[str] = Field(..., min_length=1, max_length=100)
+    species: List[str] = Field(..., min_length=1, max_length=1000)
 
 class TaxonomyBatchResponse(BaseModel):
     results: List[TaxonomyResult]
